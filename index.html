@@ -1,0 +1,4063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>设备密码计算器</title>
+  <style>
+/* ==========================================================================
+   设备密码计算器 - 浅色极简清爽风样式表 (css/style.css)
+   二次开发提示：顶部 :root 中集中定义了主题配色、圆角与阴影，改主题色只需改这里。
+   ========================================================================== */
+
+:root {
+  --bg-page: #f3f6fa;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-input: #ffffff;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --border-color: #e2e8f0;
+  --border-focus: #2563eb;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.08), transparent 48%),
+    linear-gradient(180deg, #f7f9fc 0%, #eff3f8 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ==================== 页面主容器 ==================== */
+.app-shell {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==================== 顶部导航栏 ==================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--success);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.brand-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.btn-top:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-top:active {
+  transform: scale(0.97);
+}
+
+.btn-top-admin {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-top-admin:hover {
+  background: #dbeafe;
+}
+
+/* ==================== 配置来源提示条 ==================== */
+.source-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: #1e40af;
+  font-size: 13px;
+}
+
+.source-banner.show {
+  display: flex;
+}
+
+.source-banner-btn {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ==================== 主卡片 ==================== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 22px 20px;
+}
+
+.card-subtitle {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ==================== 表单区域 ==================== */
+.field-group {
+  margin-bottom: 18px;
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.field-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 机器码输入框 */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.text-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 42px 0 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.text-input::placeholder {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.text-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12);
+}
+
+.input-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.input-clear-btn.visible {
+  display: flex;
+}
+
+.input-clear-btn:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+/* 分段年月日输入框（跨手机微信/iOS/PC 一致体验） */
+.date-control-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-segments {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.date-segments:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12);
+}
+
+.date-seg-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 2px;
+  min-width: 0;
+}
+
+.date-seg-year {
+  width: 58px;
+  flex: 1.4;
+}
+
+.date-seg-md {
+  width: 38px;
+  flex: 1;
+}
+
+.date-seg-unit {
+  font-size: 13px;
+  color: var(--text-muted);
+  user-select: none;
+  padding: 0 2px;
+}
+
+/* 日历选择器按钮（叠加透明原生 date input，点击呼出系统日历） */
+.date-picker-trigger {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  overflow: hidden;
+}
+
+.date-picker-trigger:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.native-date-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.date-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.chip-btn {
+  flex: 1;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip-btn-today {
+  flex: 1.25;
+}
+
+.chip-btn:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.chip-btn.active {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ==================== 错误提示 ==================== */
+.inline-error {
+  display: none;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.inline-error.show {
+  display: block;
+}
+
+/* ==================== 主操作按钮 ==================== */
+.btn-primary {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+/* ==================== 结果展示卡片 ==================== */
+.result-box {
+  margin-top: 20px;
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  text-align: center;
+  transition: all 0.22s ease;
+}
+
+.result-box.has-result {
+  background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+  border-color: var(--primary-border);
+}
+
+.result-label {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.result-value {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  line-height: 1.25;
+  word-break: break-all;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-box.has-result .result-value {
+  color: #0f172a;
+}
+
+.result-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-height: 18px;
+}
+
+.result-actions {
+  margin-top: 14px;
+  display: none;
+  justify-content: center;
+  gap: 10px;
+}
+
+.result-box.has-result .result-actions {
+  display: flex;
+}
+
+.btn-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary-border);
+  background: #ffffff;
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-copy:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.btn-copy.copied {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+}
+
+/* ==================== 历史记录卡片 ==================== */
+.history-card {
+  padding: 16px 18px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.history-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.btn-link-muted {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.btn-link-muted:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.history-empty {
+  text-align: center;
+  padding: 12px 0 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid #edf2f7;
+}
+
+.history-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-item-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item-pw {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.06em;
+}
+
+.btn-mini {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-mini:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* ==================== 页脚 ==================== */
+.app-footer {
+  margin-top: auto;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-top: 6px;
+}
+
+/* ==================== 弹窗通用样式 ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalFadeIn 0.18s ease-out;
+}
+
+.modal-dialog.modal-lg {
+  max-width: 680px;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: #ffffff;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: #e2e8f0;
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ==================== 后台 Tab 导航 ==================== */
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 20px 0;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  overflow-x: auto;
+}
+
+.admin-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 2.5px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.admin-tab:hover {
+  color: var(--primary);
+}
+
+.admin-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* ==================== 后台表单控件 ==================== */
+.admin-section {
+  margin-bottom: 18px;
+}
+
+.admin-section:last-child {
+  margin-bottom: 0;
+}
+
+.admin-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.admin-input, .admin-select, .admin-textarea {
+  width: 100%;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-input:focus, .admin-select:focus, .admin-textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.admin-textarea {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.chip-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.token-chip {
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.token-chip code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.token-chip:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 8px 0 2px;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+/* 后台沙盒测试区 */
+.sandbox-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.sandbox-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 10px;
+}
+
+.sandbox-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.sandbox-result.ok {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: #065f46;
+}
+
+.sandbox-result.err {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.sandbox-pw {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-left: 6px;
+}
+
+/* ==================== 按钮变体 ==================== */
+.btn-secondary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+  border-color: #cbd5e1;
+}
+
+.btn-primary-sm {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary-sm:hover {
+  background: var(--primary-hover);
+}
+
+.btn-danger-outline {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+  background: #fee2e2;
+}
+
+/* ==================== 二维码预览区域 ==================== */
+.qr-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.qr-preview-box canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+}
+
+.qr-url-preview {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  word-break: break-all;
+  max-height: 68px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.qr-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.notice-tip {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.export-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ==================== 轻提示 Toast ==================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 16px);
+  z-index: 200;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==================== 移动端精细适配 ==================== */
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 12px 12px 28px;
+  }
+
+  .card {
+    padding: 18px 15px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .btn-top {
+    height: 32px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .btn-top svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .result-value {
+    font-size: 30px;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <circle cx="9" cy="11" r="1"></circle>
+            <circle cx="12" cy="11" r="1"></circle>
+            <circle cx="15" cy="11" r="1"></circle>
+            <circle cx="9" cy="15" r="1"></circle>
+            <circle cx="12" cy="15" r="1"></circle>
+            <circle cx="15" cy="15" r="1"></circle>
+            <line x1="9" y1="18.5" x2="15" y2="18.5"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="uiAppTitle">设备密码计算器</h1>
+          <span class="brand-badge">离线计算 · 免联网</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-top" id="btnOpenQr" title="查看与下载二维码">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v3h-3"></path>
+            <path d="M14 20h7"></path>
+          </svg>
+          <span>二维码</span>
+        </button>
+
+        <button type="button" class="btn-top btn-top-admin" id="btnOpenAdmin" title="后台管理（需密码）">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>后台管理</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 扫码带配置时的状态提示条 -->
+    <div class="source-banner" id="sourceBanner">
+      <span id="sourceBannerText">已自动加载二维码内置规则</span>
+      <button type="button" class="source-banner-btn" id="btnSaveScannedCfg">保存到本机</button>
+    </div>
+
+    <!-- 主计算器卡片 -->
+    <main class="card">
+      <p class="card-subtitle" id="uiAppSubtitle">输入机器码与日期，离线快速计算当前密码</p>
+
+      <form id="calcForm" novalidate>
+        <!-- 机器码 -->
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="inputMachineCode">机器码</label>
+            <span class="field-hint" id="machineModeHint">支持纯数字</span>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="inputMachineCode"
+              class="text-input"
+              inputmode="numeric"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="请输入机器码（例如：1001）"
+            >
+            <button type="button" class="input-clear-btn" id="btnClearCode" aria-label="清空机器码">&times;</button>
+          </div>
+        </div>
+
+        <!-- 年月日（系统默认 + 手动可改 + 系统日历选择器） -->
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="inputYear">当前年月日</label>
+            <span class="field-hint" id="dateStatusHint">已同步系统日期</span>
+          </div>
+
+          <div class="date-control-row">
+            <div class="date-segments">
+              <input type="text" id="inputYear" class="date-seg-input date-seg-year" inputmode="numeric" maxlength="4" aria-label="年">
+              <span class="date-seg-unit">年</span>
+              <input type="text" id="inputMonth" class="date-seg-input date-seg-md" inputmode="numeric" maxlength="2" aria-label="月">
+              <span class="date-seg-unit">月</span>
+              <input type="text" id="inputDay" class="date-seg-input date-seg-md" inputmode="numeric" maxlength="2" aria-label="日">
+              <span class="date-seg-unit">日</span>
+            </div>
+
+            <div class="date-picker-trigger" title="打开日历选择日期">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input type="date" id="nativeDatePicker" class="native-date-overlay" aria-label="选择日期">
+            </div>
+          </div>
+
+          <div class="date-quick-bar">
+            <button type="button" class="chip-btn" id="btnPrevDay">前一天</button>
+            <button type="button" class="chip-btn chip-btn-today active" id="btnToday">回到今天</button>
+            <button type="button" class="chip-btn" id="btnNextDay">后一天</button>
+          </div>
+        </div>
+
+        <div class="inline-error" id="calcError" role="alert"></div>
+
+        <button type="submit" class="btn-primary" id="btnCalculate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>计算当前密码</span>
+        </button>
+      </form>
+
+      <!-- 结果展示 -->
+      <section class="result-box" id="resultBox" aria-live="polite">
+        <div class="result-label">当前计算密码</div>
+        <div class="result-value" id="resultDisplay">------</div>
+        <div class="result-meta" id="resultMeta">输入机器码后点击计算</div>
+        <div class="result-actions">
+          <button type="button" class="btn-copy" id="btnCopyResult">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">一键复制密码</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 最近计算记录（本地） -->
+    <section class="card history-card">
+      <div class="history-header">
+        <h2 class="history-title">本机最近记录</h2>
+        <button type="button" class="btn-link-muted" id="btnClearHistory">清空记录</button>
+      </div>
+      <div class="history-empty" id="historyEmpty">暂无本机计算记录</div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <footer class="app-footer">
+      所有计算均在当前设备本地完成，不上传任何数据
+    </footer>
+  </div>
+
+  <!-- ==================== 弹窗 1：快捷二维码查看与下载 ==================== -->
+  <div class="modal-backdrop" id="qrModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="qrModalTitle">扫码使用二维码</h3>
+        <button type="button" class="modal-close" data-close="qrModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-tip" id="qrLocalFileTip" style="display:none;">
+          当前为本机双击打开（file://）。如需给他人手机微信扫码，请将网页部署到免费静态托管后，在下方填入正式 <strong>https://</strong> 网址再生成二维码。
+        </div>
+        <div class="admin-section">
+          <label class="admin-label" for="quickQrUrlInput">二维码指向网址</label>
+          <input type="text" id="quickQrUrlInput" class="admin-input" placeholder="https://你的静态站点地址/">
+        </div>
+        <div class="qr-preview-box">
+          <canvas id="quickQrCanvas"></canvas>
+          <div class="qr-actions-row">
+            <button type="button" class="btn-primary-sm" id="btnDownloadQuickQr">下载高清二维码 PNG</button>
+            <button type="button" class="btn-secondary" id="btnCopyQuickUrl">复制网址</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：后台管理员密码验证 ==================== -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="authModalTitle">管理员身份验证</h3>
+        <button type="button" class="modal-close" data-close="authModal" aria-label="关闭">&times;</button>
+      </div>
+      <form id="authForm">
+        <div class="modal-body">
+          <p style="margin:0 0 14px;font-size:13.5px;color:#475569;">
+            离线管理后台支持修改计算公式、输出规则与生成新公式二维码。请输入管理密码进入：
+          </p>
+          <div class="admin-section">
+            <label class="admin-label" for="inputAdminPwd">管理员密码</label>
+            <input type="password" id="inputAdminPwd" class="admin-input" placeholder="请输入后台管理密码" autocomplete="current-password">
+          </div>
+          <div class="inline-error" id="authError"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="authModal">取消</button>
+          <button type="submit" class="btn-primary-sm">验证并进入后台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：离线管理后台 ==================== -->
+  <div class="modal-backdrop" id="adminModal" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminModalTitle">离线管理后台</h3>
+        <button type="button" class="modal-close" data-close="adminModal" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="tabFormula">公式与格式</button>
+        <button type="button" class="admin-tab" data-tab="tabDistribute">二维码与无服务器分发</button>
+        <button type="button" class="admin-tab" data-tab="tabSecurity">界面与密码安全</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1：公式与格式 -->
+        <div class="tab-panel active" id="tabFormula">
+          <div class="admin-section">
+            <label class="admin-label" for="cfgFormulaName">公式备注名称（仅后台可见）</label>
+            <input type="text" id="cfgFormulaName" class="admin-input" placeholder="例如：A机型 2026版密码公式">
+          </div>
+
+          <div class="admin-section">
+            <label class="admin-label" for="cfgFormula">计算公式（支持 + - * / % ^ 括号及函数）</label>
+            <textarea id="cfgFormula" class="admin-textarea" spellcheck="false" placeholder="例如：(code * 7 + year * 13 + month * 31 + day * 97) % 1000000"></textarea>
+
+            <div class="chip-palette" id="varPalette" aria-label="点击插入变量"></div>
+            <div class="chip-palette" id="opPalette" aria-label="点击插入运算符与函数"></div>
+          </div>
+
+          <div class="admin-section form-grid-2">
+            <div>
+              <label class="admin-label" for="cfgMachineMode">机器码输入模式</label>
+              <select id="cfgMachineMode" class="admin-select">
+                <option value="numeric">纯数字模式（默认）</option>
+                <option value="alphanumeric">字母+数字混合（自动提取数字）</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label" for="cfgRounding">小数取整方式</label>
+              <select id="cfgRounding" class="admin-select">
+                <option value="floor">向下取整 floor</option>
+                <option value="trunc">直接截断小数 trunc</option>
+                <option value="round">四舍五入 round</option>
+                <option value="ceil">向上取整 ceil</option>
+                <option value="none">不取整（保留小数）</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label" for="cfgDigits">输出密码位数（0=不限制）</label>
+              <input type="number" id="cfgDigits" class="admin-input" min="0" max="16" step="1">
+            </div>
+            <div>
+              <label class="admin-label" for="cfgTruncateMode">超长位数截取方式</label>
+              <select id="cfgTruncateMode" class="admin-select">
+                <option value="tail">截取末 N 位（推荐）</option>
+                <option value="head">截取前 N 位</option>
+                <option value="keep">不截取，保留全部</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label" for="cfgGroupSize">展示分组空格</label>
+              <select id="cfgGroupSize" class="admin-select">
+                <option value="0">不分组（连贯显示）</option>
+                <option value="3">每 3 位空格（如 034 978）</option>
+                <option value="4">每 4 位空格（如 1234 5678）</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-label" for="cfgPrefix">密码固定前缀（可选）</label>
+              <input type="text" id="cfgPrefix" class="admin-input" maxlength="8" placeholder="留空则无前缀">
+            </div>
+          </div>
+
+          <div class="admin-section checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="cfgUseAbs">
+              <span>对结果取绝对值（避免负号）</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="cfgPadZero">
+              <span>不足位数时左侧自动补 0</span>
+            </label>
+          </div>
+
+          <!-- 实时公式沙盒测试 -->
+          <div class="admin-section sandbox-box">
+            <h4 class="sandbox-title">实时试算验证区（随时验证公式是否正确）</h4>
+            <div class="form-grid-2">
+              <div>
+                <label class="admin-label" for="testCode">测试机器码</label>
+                <input type="text" id="testCode" class="admin-input" value="1001">
+              </div>
+              <div>
+                <label class="admin-label" for="testDate">测试年月日</label>
+                <input type="date" id="testDate" class="admin-input">
+              </div>
+            </div>
+            <div class="sandbox-result ok" id="sandboxResult">等待输入...</div>
+          </div>
+        </div>
+
+        <!-- Tab 2：二维码与无服务器分发 -->
+        <div class="tab-panel" id="tabDistribute">
+          <div class="notice-tip">
+            <strong>无服务器同步说明：</strong>本工具不使用外部服务器。你在本机保存新公式后，若希望其他手机扫码也立即用上新公式，可通过下方<strong>“携带新公式二维码”</strong>或<strong>“导出 config.js / 独立版 HTML”</strong>进行分发。
+          </div>
+
+          <div class="admin-section">
+            <label class="admin-label" for="adminQrBaseUrl">部署后的网页地址（用于生成扫码二维码）</label>
+            <input type="text" id="adminQrBaseUrl" class="admin-input" placeholder="https://你的站点地址/">
+          </div>
+
+          <div class="admin-section checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="adminQrIncludeFormula" checked>
+              <span>将当前公式加密编码进二维码（推荐，扫新码即自动生效）</span>
+            </label>
+          </div>
+
+          <div class="admin-section qr-preview-box">
+            <canvas id="adminQrCanvas"></canvas>
+            <div class="qr-url-preview" id="adminQrUrlPreview"></div>
+            <div class="qr-actions-row">
+              <button type="button" class="btn-primary-sm" id="btnDownloadAdminQr">下载高清贴纸 PNG</button>
+              <button type="button" class="btn-secondary" id="btnCopyAdminQrUrl">复制链接</button>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <label class="admin-label">配置文件与独立包导出（用于二次开发或更新部署）</label>
+            <div class="export-btn-group">
+              <button type="button" class="btn-secondary" id="btnExportConfigJs">导出 js/config.js</button>
+              <button type="button" class="btn-secondary" id="btnExportSingleHtml">导出独立单文件 HTML</button>
+              <button type="button" class="btn-secondary" id="btnExportJson">导出 JSON 备份</button>
+              <button type="button" class="btn-secondary" id="btnImportJson">导入 JSON 备份</button>
+              <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3：界面与安全 -->
+        <div class="tab-panel" id="tabSecurity">
+          <div class="admin-section">
+            <label class="admin-label" for="cfgAppTitle">页面主标题</label>
+            <input type="text" id="cfgAppTitle" class="admin-input">
+          </div>
+          <div class="admin-section">
+            <label class="admin-label" for="cfgAppSubtitle">页面副标题说明</label>
+            <input type="text" id="cfgAppSubtitle" class="admin-input">
+          </div>
+          <div class="admin-section">
+            <label class="admin-label" for="cfgPlaceholder">机器码输入提示语</label>
+            <input type="text" id="cfgPlaceholder" class="admin-input">
+          </div>
+          <div class="admin-section">
+            <label class="admin-label" for="cfgQrFooter">二维码贴纸底部文字</label>
+            <input type="text" id="cfgQrFooter" class="admin-input">
+          </div>
+
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;">
+
+          <div class="admin-section">
+            <h4 class="sandbox-title">修改后台管理员密码（离线 SHA-256 哈希存储）</h4>
+            <div class="form-grid-2">
+              <div>
+                <label class="admin-label" for="pwdOld">当前管理员密码</label>
+                <input type="password" id="pwdOld" class="admin-input" placeholder="验证当前密码">
+              </div>
+              <div>
+                <label class="admin-label" for="pwdNew">新密码（至少 4 位）</label>
+                <input type="password" id="pwdNew" class="admin-input" placeholder="输入新密码">
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+              <button type="button" class="btn-secondary" id="btnChangePwd">更新管理密码</button>
+              <span id="pwdChangeMsg" style="font-size:12.5px;color:#475569;"></span>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;">
+
+          <div class="admin-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:13px;color:#64748b;">恢复为代码中的初始默认公式与设置：</span>
+            <button type="button" class="btn-danger-outline" id="btnResetDefault">恢复出厂默认</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close="adminModal">关闭</button>
+        <button type="button" class="btn-primary-sm" id="btnSaveConfig">保存配置并立即生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 核心脚本（顺序不可随意打乱） -->
+  <script id="pwcalc-inline-config">
+/**
+ * ============================================================================
+ * 默认配置文件 (js/config.js)
+ * ============================================================================
+ * 说明：
+ *   1. 本文件是【二次开发最常修改的文件】，集中定义了页面标题、默认密码计算公式、
+ *      结果格式以及默认后台管理员密码哈希。
+ *   2. 后台修改并保存后，当前设备浏览器会优先读取本地存储 (localStorage) 中的配置；
+ *      若点击后台“恢复出厂默认”，则会回退到本文件中的 DEFAULT_CONFIG。
+ *   3. 拿到正式计算公式表格后，可直接修改下方 formula 与相关参数，或先在后台调试通过后
+ *      点击“导出 config.js”覆盖本文件即可。
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_CONFIG = {
+    /** 配置版本号（结构升级时递增） */
+    version: 1,
+
+    /** 应用名称（显示在顶部标题与二维码下载卡片上） */
+    appTitle: '设备密码计算器',
+
+    /** 副标题说明 */
+    appSubtitle: '输入机器码与日期，离线快速计算当前密码',
+
+    /**
+     * 机器码输入模式：
+     *   'numeric'      - 纯数字模式（默认，移动端自动弹出数字键盘）
+     *   'alphanumeric' - 字母数字混合模式（自动提取其中的数字作为 code 变量参与计算）
+     */
+    machineCodeMode: 'numeric',
+
+    /** 机器码输入框提示文案 */
+    machineCodePlaceholder: '请输入机器码（例如：1001）',
+
+    /**
+     * 默认密码计算公式（示例验证公式，可在后台随时修改）：
+     *
+     * 可用变量（不区分大小写）：
+     *   code    - 机器码数值（别名：machine, m）
+     *   year    - 4位年份，如 2026（别名：y）
+     *   yy      - 2位年份，如 26
+     *   month   - 月份，1 ~ 12
+     *   day     - 日期，1 ~ 31（别名：d）
+     *   date    - 8位完整日期数字，如 20261213
+     *   yymmdd  - 6位日期数字，如 261213
+     *   md      - 月日数字，如 1213（1月5日为 105）
+     *   weekday - 星期几（1=周一 ... 7=周日）
+     *   codeLen - 机器码数字位数
+     *   codeSum - 机器码各位数字之和
+     *
+     * 支持运算：+  -  *  /  %（取余）  ^（乘方）  ()（括号）
+     * 支持函数：floor() ceil() round() trunc() abs() mod(a,b) min() max() digit(num,pos)
+     *
+     * 示例手算验证：
+     *   机器码 = 1001，日期 = 2026-12-13
+     *   1001 * 7 + 2026 * 13 + 12 * 31 + 13 * 97 = 7007 + 26338 + 372 + 1261 = 34978
+     *   取 6 位前补 0 -> 034978
+     */
+    formula: '(code * 7 + year * 13 + month * 31 + day * 97) % 1000000',
+
+    /** 公式备注名称（仅管理员在后台可见，方便区分不同版本/机型公式） */
+    formulaName: '默认验证公式 v1',
+
+    /**
+     * 计算结果取整方式：
+     *   'floor' - 向下取整（默认）
+     *   'trunc' - 直接截断小数部分
+     *   'round' - 四舍五入
+     *   'ceil'  - 向上取整
+     *   'none'  - 保留原始结果（最多 6 位小数）
+     */
+    rounding: 'floor',
+
+    /** 是否对结果取绝对值（建议开启，避免减法公式出现负号） */
+    useAbs: true,
+
+    /**
+     * 密码固定位数（0 表示不限制位数，原样输出；常用 4 / 6 / 8 位）
+     */
+    digits: 6,
+
+    /**
+     * 超出固定位数时的截取方式：
+     *   'tail' - 截取末 N 位（默认，类似取模）
+     *   'head' - 截取前 N 位
+     *   'keep' - 超长不截取，保留全部数字
+     */
+    truncateMode: 'tail',
+
+    /** 不足固定位数时是否在左侧补 0（例如 34978 -> 034978） */
+    padZero: true,
+
+    /** 可选密码前缀（默认为空，如需要可填 'PW-' 等） */
+    prefix: '',
+
+    /**
+     * 页面展示分组间隔（0=不分组，3=每3位加空格如 034 978，4=每4位加空格）
+     * 注意：点击“复制密码”时始终复制不含空格的纯净密码。
+     */
+    groupSize: 3,
+
+    /**
+     * 管理员密码加盐 SHA-256 哈希值
+     * 默认管理员密码：admin123
+     * 加密规则：SHA256('PWCalc_v1_Salt#' + 明文密码)
+     * 可在管理后台内直接修改密码，无需手动计算哈希。
+     */
+    adminPasswordHash: '6a03fe4bdaa640b4f29bab8ea21c37f774c181d5f0aec0725cd1429614edab34',
+
+    /** 哈希固定盐值（二次开发如需隔离项目可修改此值，修改后需重新生成 adminPasswordHash） */
+    passwordSalt: 'PWCalc_v1_Salt#',
+
+    /** 二维码下载图片下方显示的提示语 */
+    qrFooterText: '微信或手机相机扫码使用'
+  };
+
+  global.PWCalcConfig = {
+    DEFAULT_CONFIG: DEFAULT_CONFIG
+  };
+})(window);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * 离线加密与编码模块 (js/crypto.js)
+ * ============================================================================
+ * 为什么自己实现纯 JS SHA-256？
+ *   浏览器原生的 crypto.subtle 在 file:// 双击打开或局域网 HTTP 环境下不可用。
+ *   纯 JS 实现确保在电脑双击打开、局域网 Wi-Fi、微信浏览器及 HTTPS 托管下 100% 一致工作。
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  /**
+   * 字符串转 UTF-8 字节数组（兼容无 TextEncoder 的老旧浏览器）
+   * @param {string} str
+   * @returns {number[]}
+   */
+  function stringToUtf8Bytes(str) {
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) {
+        bytes.push(code);
+      } else if (code < 0x800) {
+        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+        var next = str.charCodeAt(++i);
+        var cp = 0x10000 + (((code - 0xd800) << 10) | (next - 0xdc00));
+        bytes.push(
+          0xf0 | (cp >> 18),
+          0x80 | ((cp >> 12) & 0x3f),
+          0x80 | ((cp >> 6) & 0x3f),
+          0x80 | (cp & 0x3f)
+        );
+      } else {
+        bytes.push(
+          0xe0 | (code >> 12),
+          0x80 | ((code >> 6) & 0x3f),
+          0x80 | (code & 0x3f)
+        );
+      }
+    }
+    return bytes;
+  }
+
+  /**
+   * UTF-8 字节数组转字符串
+   * @param {number[]} bytes
+   * @returns {string}
+   */
+  function utf8BytesToString(bytes) {
+    var out = '';
+    var i = 0;
+    while (i < bytes.length) {
+      var b1 = bytes[i++];
+      if (b1 < 0x80) {
+        out += String.fromCharCode(b1);
+      } else if ((b1 & 0xe0) === 0xc0) {
+        var b2 = bytes[i++];
+        out += String.fromCharCode(((b1 & 0x1f) << 6) | (b2 & 0x3f));
+      } else if ((b1 & 0xf0) === 0xe0) {
+        var c2 = bytes[i++];
+        var c3 = bytes[i++];
+        out += String.fromCharCode(((b1 & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f));
+      } else {
+        var d2 = bytes[i++];
+        var d3 = bytes[i++];
+        var d4 = bytes[i++];
+        var cp = (((b1 & 0x07) << 18) | ((d2 & 0x3f) << 12) | ((d3 & 0x3f) << 6) | (d4 & 0x3f)) - 0x10000;
+        out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * 标准 FIPS 180-4 SHA-256 实现
+   * @param {string} message
+   * @returns {string} 64 位小写十六进制哈希
+   */
+  function sha256(message) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+
+    var H = [
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ];
+
+    var bytes = stringToUtf8Bytes(String(message));
+    var bitLen = bytes.length * 8;
+
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) {
+      bytes.push(0x00);
+    }
+
+    var highBits = Math.floor(bitLen / 0x100000000);
+    var lowBits = bitLen >>> 0;
+    bytes.push(
+      (highBits >>> 24) & 0xff, (highBits >>> 16) & 0xff, (highBits >>> 8) & 0xff, highBits & 0xff,
+      (lowBits >>> 24) & 0xff, (lowBits >>> 16) & 0xff, (lowBits >>> 8) & 0xff, lowBits & 0xff
+    );
+
+    var W = new Array(64);
+
+    function rotr(x, n) {
+      return (x >>> n) | (x << (32 - n));
+    }
+
+    for (var offset = 0; offset < bytes.length; offset += 64) {
+      for (var i = 0; i < 16; i++) {
+        W[i] = (
+          (bytes[offset + i * 4] << 24) |
+          (bytes[offset + i * 4 + 1] << 16) |
+          (bytes[offset + i * 4 + 2] << 8) |
+          (bytes[offset + i * 4 + 3])
+        ) >>> 0;
+      }
+      for (var j = 16; j < 64; j++) {
+        var s0 = (rotr(W[j - 15], 7) ^ rotr(W[j - 15], 18) ^ (W[j - 15] >>> 3)) >>> 0;
+        var s1 = (rotr(W[j - 2], 17) ^ rotr(W[j - 2], 19) ^ (W[j - 2] >>> 10)) >>> 0;
+        W[j] = (W[j - 16] + s0 + W[j - 7] + s1) >>> 0;
+      }
+
+      var a = H[0], b = H[1], c = H[2], d = H[3];
+      var e = H[4], f = H[5], g = H[6], h = H[7];
+
+      for (var t = 0; t < 64; t++) {
+        var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+        var ch = ((e & f) ^ ((~e) & g)) >>> 0;
+        var temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var temp2 = (S0 + maj) >>> 0;
+
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+
+      H[0] = (H[0] + a) >>> 0;
+      H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0;
+      H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0;
+      H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0;
+      H[7] = (H[7] + h) >>> 0;
+    }
+
+    var hex = '';
+    for (var k = 0; k < 8; k++) {
+      var part = H[k].toString(16);
+      while (part.length < 8) part = '0' + part;
+      hex += part;
+    }
+    return hex;
+  }
+
+  /**
+   * 计算加盐管理员密码哈希
+   */
+  function hashPassword(plainText, salt) {
+    return sha256(String(salt || '') + String(plainText || ''));
+  }
+
+  /**
+   * URL 安全的轻度混淆编解码（用于把新公式参数编码进二维码 URL 的 #cfg= 片段中，
+   * 避免普通人直接扫出明文公式）
+   */
+  var OBF_KEY = [0x5a, 0x3c, 0x71, 0x29, 0x6e, 0x45, 0x1b, 0x8d];
+  var B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function base64UrlEncodeBytes(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i];
+      var b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+      var b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+      var n = (b0 << 16) | (b1 << 8) | b2;
+      out += B64_CHARS[(n >>> 18) & 63];
+      out += B64_CHARS[(n >>> 12) & 63];
+      if (i + 1 < bytes.length) out += B64_CHARS[(n >>> 6) & 63];
+      if (i + 2 < bytes.length) out += B64_CHARS[n & 63];
+    }
+    return out;
+  }
+
+  function base64UrlDecodeBytes(str) {
+    var clean = String(str).replace(/[^A-Za-z0-9\-_]/g, '');
+    var bytes = [];
+    for (var i = 0; i < clean.length; i += 4) {
+      var c0 = B64_CHARS.indexOf(clean[i]);
+      var c1 = i + 1 < clean.length ? B64_CHARS.indexOf(clean[i + 1]) : 0;
+      var c2 = i + 2 < clean.length ? B64_CHARS.indexOf(clean[i + 2]) : -1;
+      var c3 = i + 3 < clean.length ? B64_CHARS.indexOf(clean[i + 3]) : -1;
+      var n = (c0 << 18) | (c1 << 12) | ((c2 >= 0 ? c2 : 0) << 6) | (c3 >= 0 ? c3 : 0);
+      bytes.push((n >>> 16) & 0xff);
+      if (c2 >= 0) bytes.push((n >>> 8) & 0xff);
+      if (c3 >= 0) bytes.push(n & 0xff);
+    }
+    return bytes;
+  }
+
+  function encodePayload(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = stringToUtf8Bytes(json);
+    var xored = [];
+    for (var i = 0; i < bytes.length; i++) {
+      xored.push(bytes[i] ^ OBF_KEY[i % OBF_KEY.length]);
+    }
+    return base64UrlEncodeBytes(xored);
+  }
+
+  function decodePayload(encoded) {
+    var xored = base64UrlDecodeBytes(encoded);
+    var bytes = [];
+    for (var i = 0; i < xored.length; i++) {
+      bytes.push(xored[i] ^ OBF_KEY[i % OBF_KEY.length]);
+    }
+    var json = utf8BytesToString(bytes);
+    return JSON.parse(json);
+  }
+
+  global.PWCalcCrypto = {
+    sha256: sha256,
+    hashPassword: hashPassword,
+    encodePayload: encodePayload,
+    decodePayload: decodePayload
+  };
+})(window);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * 安全公式解析与计算引擎 (js/formula.js)
+ * ============================================================================
+ * 特点：
+ *   1. 纯词法分析 + 递归下降语法解析，完全不使用 eval() / new Function()，安全可控。
+ *   2. 支持加减乘除 (+ - * /)、取余 (%)、乘方 (^)、括号 () 与常用数学函数。
+ *   3. 详细的中文错误提示，后台编辑公式时能快速定位语法问题。
+ *   4. 预留自定义变量与查表扩展点（见 buildVariables 与 FUNCTIONS），方便后续按表格文档二次开发。
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  /**
+   * 内置函数白名单（二次开发可在此直接添加自定义函数或查表函数）
+   * 例如：以后如果有月份系数表，可以在这里加一个 tableMonth(m) 函数。
+   */
+  var FUNCTIONS = {
+    floor: function (args) {
+      ensureArgCount('floor', args, 1, 1);
+      return Math.floor(args[0]);
+    },
+    ceil: function (args) {
+      ensureArgCount('ceil', args, 1, 1);
+      return Math.ceil(args[0]);
+    },
+    round: function (args) {
+      ensureArgCount('round', args, 1, 1);
+      return Math.round(args[0]);
+    },
+    trunc: function (args) {
+      ensureArgCount('trunc', args, 1, 1);
+      return args[0] < 0 ? Math.ceil(args[0]) : Math.floor(args[0]);
+    },
+    abs: function (args) {
+      ensureArgCount('abs', args, 1, 1);
+      return Math.abs(args[0]);
+    },
+    sqrt: function (args) {
+      ensureArgCount('sqrt', args, 1, 1);
+      if (args[0] < 0) throw new Error('sqrt() 不能对负数开平方');
+      return Math.sqrt(args[0]);
+    },
+    pow: function (args) {
+      ensureArgCount('pow', args, 2, 2);
+      return Math.pow(args[0], args[1]);
+    },
+    mod: function (args) {
+      ensureArgCount('mod', args, 2, 2);
+      if (args[1] === 0) throw new Error('mod() 除数不能为 0');
+      return ((args[0] % args[1]) + Math.abs(args[1])) % Math.abs(args[1]);
+    },
+    min: function (args) {
+      ensureArgCount('min', args, 1, 20);
+      return Math.min.apply(Math, args);
+    },
+    max: function (args) {
+      ensureArgCount('max', args, 1, 20);
+      return Math.max.apply(Math, args);
+    },
+    /**
+     * 取整数从右往左数第 pos 位数字（个位=1，十位=2，百位=3...）
+     * 例：digit(2026, 1) -> 6，digit(2026, 2) -> 2
+     */
+    digit: function (args) {
+      ensureArgCount('digit', args, 2, 2);
+      var num = Math.floor(Math.abs(args[0]));
+      var pos = Math.floor(args[1]);
+      if (pos < 1) throw new Error('digit(数值, 位次) 的位次必须 >= 1');
+      return Math.floor(num / Math.pow(10, pos - 1)) % 10;
+    }
+  };
+
+  function ensureArgCount(name, args, min, max) {
+    if (args.length < min || args.length > max) {
+      if (min === max) {
+        throw new Error('函数 ' + name + '() 需要 ' + min + ' 个参数，当前传入 ' + args.length + ' 个');
+      }
+      throw new Error('函数 ' + name + '() 需要 ' + min + '~' + max + ' 个参数');
+    }
+  }
+
+  /**
+   * 词法分析：将公式字符串拆分为 Token 列表
+   */
+  function tokenize(expr) {
+    var tokens = [];
+    var i = 0;
+    var len = expr.length;
+
+    while (i < len) {
+      var ch = expr[i];
+
+      // 跳过空白字符
+      if (/\s/.test(ch)) {
+        i++;
+        continue;
+      }
+
+      // 兼容中文全角符号（手机输入法常误输入）
+      if (ch === '（') ch = '(';
+      else if (ch === '）') ch = ')';
+      else if (ch === '，') ch = ',';
+      else if (ch === '＋') ch = '+';
+      else if (ch === '－') ch = '-';
+      else if (ch === '×' || ch === '＊') ch = '*';
+      else if (ch === '÷' || ch === '／') ch = '/';
+
+      // 数字字面量（整数或小数）
+      if (/[0-9.]/.test(ch)) {
+        var numStr = '';
+        var dotCount = 0;
+        while (i < len && /[0-9.]/.test(expr[i])) {
+          if (expr[i] === '.') dotCount++;
+          if (dotCount > 1) throw new Error('数字格式错误：出现多个小数点');
+          numStr += expr[i++];
+        }
+        if (numStr === '.') throw new Error('数字格式错误：孤立的小数点');
+        tokens.push({ type: 'number', value: parseFloat(numStr) });
+        continue;
+      }
+
+      // 标识符（变量名或函数名）
+      if (/[A-Za-z_]/.test(ch)) {
+        var id = '';
+        while (i < len && /[A-Za-z0-9_]/.test(expr[i])) {
+          id += expr[i++];
+        }
+        tokens.push({ type: 'ident', value: id });
+        continue;
+      }
+
+      // 运算符与分隔符
+      if ('+-*/%^(),'.indexOf(ch) !== -1) {
+        tokens.push({ type: 'op', value: ch });
+        i++;
+        continue;
+      }
+
+      throw new Error('公式包含不支持的字符："' + ch + '"');
+    }
+
+    return tokens;
+  }
+
+  /**
+   * 递归下降语法解析与求值
+   * 优先级：() / 函数 > 乘方 ^ > 一元 +/- > 乘除余 * / % > 加减 + -
+   */
+  function evaluateExpression(expr, variables) {
+    if (!expr || !String(expr).trim()) {
+      throw new Error('计算公式不能为空');
+    }
+
+    var tokens = tokenize(String(expr));
+    if (tokens.length === 0) {
+      throw new Error('计算公式不能为空');
+    }
+
+    // 统一将变量名转为小写，方便匹配
+    var varMap = {};
+    for (var k in variables) {
+      if (Object.prototype.hasOwnProperty.call(variables, k)) {
+        varMap[k.toLowerCase()] = variables[k];
+      }
+    }
+
+    var pos = 0;
+
+    function peek() {
+      return tokens[pos] || null;
+    }
+
+    function consume() {
+      return tokens[pos++];
+    }
+
+    function parseAddSub() {
+      var left = parseMulDiv();
+      while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        var op = consume().value;
+        var right = parseMulDiv();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseMulDiv() {
+      var left = parseUnary();
+      while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/' || peek().value === '%')) {
+        var op = consume().value;
+        var right = parseUnary();
+        if ((op === '/' || op === '%') && right === 0) {
+          throw new Error('运算中出现除以 0 的情况');
+        }
+        if (op === '*') left = left * right;
+        else if (op === '/') left = left / right;
+        else left = left % right;
+      }
+      return left;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        var op = consume().value;
+        var val = parseUnary();
+        return op === '-' ? -val : val;
+      }
+      return parsePower();
+    }
+
+    function parsePower() {
+      var base = parsePrimary();
+      if (peek() && peek().type === 'op' && peek().value === '^') {
+        consume();
+        var exp = parseUnary();
+        return Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parsePrimary() {
+      var tok = peek();
+      if (!tok) {
+        throw new Error('公式不完整，缺少操作数');
+      }
+
+      if (tok.type === 'number') {
+        consume();
+        return tok.value;
+      }
+
+      if (tok.type === 'ident') {
+        consume();
+        var lower = tok.value.toLowerCase();
+
+        // 函数调用
+        if (peek() && peek().type === 'op' && peek().value === '(') {
+          consume(); // '('
+          var fn = FUNCTIONS[lower];
+          if (!fn) {
+            throw new Error('不支持的函数名：' + tok.value + '()');
+          }
+          var args = [];
+          if (!(peek() && peek().type === 'op' && peek().value === ')')) {
+            args.push(parseAddSub());
+            while (peek() && peek().type === 'op' && peek().value === ',') {
+              consume();
+              args.push(parseAddSub());
+            }
+          }
+          if (!(peek() && peek().type === 'op' && peek().value === ')')) {
+            throw new Error('函数 ' + tok.value + '() 缺少右括号 ")"');
+          }
+          consume(); // ')'
+          return fn(args);
+        }
+
+        // 变量读取
+        if (Object.prototype.hasOwnProperty.call(varMap, lower)) {
+          return varMap[lower];
+        }
+        throw new Error('未知的变量名：' + tok.value);
+      }
+
+      if (tok.type === 'op' && tok.value === '(') {
+        consume();
+        var val = parseAddSub();
+        if (!(peek() && peek().type === 'op' && peek().value === ')')) {
+          throw new Error('括号未闭合，缺少右括号 ")"');
+        }
+        consume();
+        return val;
+      }
+
+      throw new Error('语法错误，意外的符号："' + tok.value + '"');
+    }
+
+    var result = parseAddSub();
+    if (pos < tokens.length) {
+      throw new Error('语法错误，多余的内容："' + tokens[pos].value + '"');
+    }
+    if (!isFinite(result) || isNaN(result)) {
+      throw new Error('计算结果溢出或不是有效数字');
+    }
+    return result;
+  }
+
+  /**
+   * 根据机器码与年月日构建变量字典
+   * @param {string|number} rawMachineCode 机器码原文
+   * @param {number} year 4位年
+   * @param {number} month 月 (1-12)
+   * @param {number} day 日 (1-31)
+   * @param {string} machineCodeMode 'numeric' | 'alphanumeric'
+   */
+  function buildVariables(rawMachineCode, year, month, day, machineCodeMode) {
+    var raw = String(rawMachineCode == null ? '' : rawMachineCode).trim();
+    if (!raw) {
+      throw new Error('请输入机器码');
+    }
+
+    var digitsOnly = raw.replace(/[^0-9]/g, '');
+    if (machineCodeMode === 'numeric') {
+      if (!/^[0-9]+$/.test(raw)) {
+        throw new Error('机器码仅支持纯数字');
+      }
+    } else {
+      if (!digitsOnly) {
+        throw new Error('机器码中至少需要包含一位数字');
+      }
+    }
+
+    var codeNum = parseInt(digitsOnly, 10);
+    if (!isFinite(codeNum)) {
+      throw new Error('机器码数值超出计算范围');
+    }
+
+    var y = parseInt(year, 10);
+    var m = parseInt(month, 10);
+    var d = parseInt(day, 10);
+
+    if (isNaN(y) || y < 1900 || y > 2999) {
+      throw new Error('请输入有效的 4 位年份（1900~2999）');
+    }
+    if (isNaN(m) || m < 1 || m > 12) {
+      throw new Error('请输入有效的月份（1~12）');
+    }
+    var maxDay = new Date(y, m, 0).getDate();
+    if (isNaN(d) || d < 1 || d > maxDay) {
+      throw new Error(y + ' 年 ' + m + ' 月没有第 ' + d + ' 天（有效范围 1~' + maxDay + '）');
+    }
+
+    var jsDay = new Date(y, m - 1, d).getDay(); // 0=周日, 1=周一...
+    var weekday = jsDay === 0 ? 7 : jsDay;
+
+    var codeSum = 0;
+    for (var i = 0; i < digitsOnly.length; i++) {
+      codeSum += parseInt(digitsOnly.charAt(i), 10);
+    }
+
+    var yy = y % 100;
+    var dateNum = y * 10000 + m * 100 + d;
+    var yymmdd = yy * 10000 + m * 100 + d;
+    var md = m * 100 + d;
+
+    return {
+      code: codeNum,
+      machine: codeNum,
+      m: codeNum,
+      year: y,
+      y: y,
+      yy: yy,
+      month: m,
+      day: d,
+      d: d,
+      date: dateNum,
+      yymmdd: yymmdd,
+      md: md,
+      weekday: weekday,
+      codelen: digitsOnly.length,
+      codesum: codeSum
+    };
+  }
+
+  /**
+   * 按配置规则格式化最终密码
+   */
+  function formatResult(rawNumber, cfg) {
+    var val = rawNumber;
+    if (cfg.useAbs) {
+      val = Math.abs(val);
+    }
+
+    var rounding = cfg.rounding || 'floor';
+    if (rounding === 'floor') val = Math.floor(val);
+    else if (rounding === 'ceil') val = Math.ceil(val);
+    else if (rounding === 'round') val = Math.round(val);
+    else if (rounding === 'trunc') val = val < 0 ? Math.ceil(val) : Math.floor(val);
+
+    var str;
+    if (rounding === 'none') {
+      // 避免浮点精度尾巴，例如 0.30000000000000004
+      str = String(Number(val.toFixed(6)));
+    } else {
+      // 防止超大数字出现科学计数法
+      str = Math.abs(val) < 1e15 ? String(val) : val.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 0 });
+    }
+
+    var sign = '';
+    if (str.charAt(0) === '-') {
+      sign = '-';
+      str = str.slice(1);
+    }
+
+    var digits = parseInt(cfg.digits, 10) || 0;
+    if (digits > 0 && rounding !== 'none') {
+      var mode = cfg.truncateMode || 'tail';
+      if (str.length > digits) {
+        if (mode === 'tail') {
+          str = str.slice(str.length - digits);
+        } else if (mode === 'head') {
+          str = str.slice(0, digits);
+        }
+      } else if (str.length < digits && cfg.padZero) {
+        while (str.length < digits) {
+          str = '0' + str;
+        }
+      }
+    }
+
+    var purePassword = (cfg.prefix || '') + sign + str;
+
+    // 视觉分组展示（仅用于界面易读，复制时用 purePassword）
+    var displayPassword = purePassword;
+    var groupSize = parseInt(cfg.groupSize, 10) || 0;
+    if (groupSize > 0 && !cfg.prefix && !sign && rounding !== 'none' && str.length > groupSize) {
+      var parts = [];
+      for (var i = 0; i < str.length; i += groupSize) {
+        parts.push(str.slice(i, i + groupSize));
+      }
+      displayPassword = parts.join(' ');
+    }
+
+    return {
+      rawNumber: rawNumber,
+      password: purePassword,
+      display: displayPassword
+    };
+  }
+
+  /**
+   * 完整计算入口
+   */
+  function calculate(machineCode, year, month, day, cfg) {
+    var vars = buildVariables(machineCode, year, month, day, cfg.machineCodeMode);
+    var rawNumber = evaluateExpression(cfg.formula, vars);
+    var formatted = formatResult(rawNumber, cfg);
+    return {
+      variables: vars,
+      rawNumber: formatted.rawNumber,
+      password: formatted.password,
+      display: formatted.display
+    };
+  }
+
+  /**
+   * 仅校验公式语法是否合法（使用示例数据试算）
+   */
+  function validateFormula(formula, cfg) {
+    var testCfg = {};
+    for (var k in cfg) {
+      if (Object.prototype.hasOwnProperty.call(cfg, k)) testCfg[k] = cfg[k];
+    }
+    testCfg.formula = formula;
+    return calculate('1001', 2026, 12, 13, testCfg);
+  }
+
+  global.PWCalcFormula = {
+    calculate: calculate,
+    validateFormula: validateFormula,
+    evaluateExpression: evaluateExpression,
+    buildVariables: buildVariables,
+    formatResult: formatResult,
+    VARIABLE_DOCS: [
+      { name: 'code', label: '机器码', desc: '输入的机器码数值' },
+      { name: 'year', label: '4位年份', desc: '如 2026' },
+      { name: 'yy', label: '2位年份', desc: '如 26' },
+      { name: 'month', label: '月份', desc: '1 ~ 12' },
+      { name: 'day', label: '日期', desc: '1 ~ 31' },
+      { name: 'date', label: '8位日期', desc: '如 20261213' },
+      { name: 'yymmdd', label: '6位日期', desc: '如 261213' },
+      { name: 'md', label: '月日', desc: '如 1213' },
+      { name: 'weekday', label: '星期', desc: '1(周一)~7(周日)' },
+      { name: 'codeLen', label: '机器码位数', desc: '机器码数字长度' },
+      { name: 'codeSum', label: '各位之和', desc: '机器码各位数字相加' }
+    ]
+  };
+})(window);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * 零依赖纯本地 QR Code 二维码生成器 (js/qrcode.js)
+ * ============================================================================
+ * 遵循 ISO/IEC 18004 QR Code Model 2 标准（纠错等级 M，支持 Version 1 ~ 15，
+ * 最高可编码约 412 字节 UTF-8 数据，完全满足网址及携带公式参数的长链接）。
+ * 完全离线运行，不依赖任何第三方 CDN，支持高清 Canvas 渲染与带标题 PNG 导出。
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  // GF(256) 指数表与对数表（本原多项式 0x11D）
+  var EXP_TABLE = new Array(256);
+  var LOG_TABLE = new Array(256);
+  (function initGF() {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP_TABLE[i] = x;
+      LOG_TABLE[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    EXP_TABLE[255] = EXP_TABLE[0];
+  })();
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP_TABLE[(LOG_TABLE[a] + LOG_TABLE[b]) % 255];
+  }
+
+  function rsGeneratorPoly(degree) {
+    var poly = [1];
+    for (var i = 0; i < degree; i++) {
+      var next = new Array(poly.length + 1);
+      for (var k = 0; k < next.length; k++) next[k] = 0;
+      var factor = EXP_TABLE[i];
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], factor);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsComputeRemainder(data, ecLen) {
+    var gen = rsGeneratorPoly(ecLen);
+    var res = new Array(ecLen);
+    for (var i = 0; i < ecLen; i++) res[i] = 0;
+    for (var d = 0; d < data.length; d++) {
+      var factor = data[d] ^ res[0];
+      res.shift();
+      res.push(0);
+      if (factor !== 0) {
+        for (var j = 0; j < ecLen; j++) {
+          res[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+    }
+    return res;
+  }
+
+  // Version 1 ~ 15 参数表（纠错等级 M）
+  // [version, totalDataBytes, ecBytesPerBlock, [[blockCount, dataBytesPerBlock], ...], alignmentCoords]
+  var VERSION_TABLE_M = [
+    null,
+    [1,  16,  10, [[1, 16]], []],
+    [2,  28,  16, [[1, 28]], [6, 18]],
+    [3,  44,  26, [[1, 44]], [6, 22]],
+    [4,  64,  18, [[2, 32]], [6, 26]],
+    [5,  86,  24, [[2, 43]], [6, 30]],
+    [6,  108, 16, [[4, 27]], [6, 34]],
+    [7,  124, 18, [[4, 31]], [6, 22, 38]],
+    [8,  154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+    [9,  182, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+    [10, 216, 26, [[4, 43], [1, 44]], [6, 28, 50]],
+    [11, 254, 30, [[1, 50], [4, 51]], [6, 30, 54]],
+    [12, 290, 22, [[6, 36], [2, 37]], [6, 32, 58]],
+    [13, 334, 22, [[8, 37], [1, 38]], [6, 34, 62]],
+    [14, 365, 24, [[4, 40], [5, 41]], [6, 26, 46, 66]],
+    [15, 415, 24, [[5, 41], [5, 42]], [6, 26, 48, 70]]
+  ];
+
+  function toUtf8Bytes(str) {
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) {
+        bytes.push(c);
+      } else if (c < 0x800) {
+        bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var n = str.charCodeAt(++i);
+        var cp = 0x10000 + (((c - 0xd800) << 10) | (n - 0xdc00));
+        bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else {
+        bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return bytes;
+  }
+
+  function selectVersion(byteLen) {
+    for (var v = 1; v <= 15; v++) {
+      var info = VERSION_TABLE_M[v];
+      var headerBits = 4 + (v <= 9 ? 8 : 16);
+      var maxBytes = Math.floor((info[1] * 8 - headerBits) / 8);
+      if (byteLen <= maxBytes) return v;
+    }
+    throw new Error('二维码内容过长（超过 410 字节），请缩短公式或网址');
+  }
+
+  function buildDataCodewords(utf8Bytes, version) {
+    var info = VERSION_TABLE_M[version];
+    var totalDataBytes = info[1];
+    var bits = [];
+
+    function pushBits(val, len) {
+      for (var i = len - 1; i >= 0; i--) {
+        bits.push((val >>> i) & 1);
+      }
+    }
+
+    // 字节模式 (0100)
+    pushBits(0x4, 4);
+    pushBits(utf8Bytes.length, version <= 9 ? 8 : 16);
+    for (var i = 0; i < utf8Bytes.length; i++) {
+      pushBits(utf8Bytes[i], 8);
+    }
+
+    // 终止符（最多 4 个 0）
+    var capacityBits = totalDataBytes * 8;
+    var termLen = Math.min(4, capacityBits - bits.length);
+    pushBits(0, termLen);
+
+    // 补齐到字节边界
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    var codewords = [];
+    for (var b = 0; b < bits.length; b += 8) {
+      var val = 0;
+      for (var k = 0; k < 8; k++) val = (val << 1) | bits[b + k];
+      codewords.push(val);
+    }
+
+    // 交替填充 0xEC, 0x11
+    var padIndex = 0;
+    while (codewords.length < totalDataBytes) {
+      codewords.push(padIndex % 2 === 0 ? 0xec : 0x11);
+      padIndex++;
+    }
+
+    return codewords;
+  }
+
+  function interleaveBlocks(dataCodewords, version) {
+    var info = VERSION_TABLE_M[version];
+    var ecLen = info[2];
+    var groups = info[3];
+
+    var dataBlocks = [];
+    var ecBlocks = [];
+    var offset = 0;
+    var maxDataLen = 0;
+
+    for (var g = 0; g < groups.length; g++) {
+      var count = groups[g][0];
+      var blockLen = groups[g][1];
+      if (blockLen > maxDataLen) maxDataLen = blockLen;
+      for (var b = 0; b < count; b++) {
+        var slice = dataCodewords.slice(offset, offset + blockLen);
+        offset += blockLen;
+        dataBlocks.push(slice);
+        ecBlocks.push(rsComputeRemainder(slice, ecLen));
+      }
+    }
+
+    var result = [];
+    for (var i = 0; i < maxDataLen; i++) {
+      for (var j = 0; j < dataBlocks.length; j++) {
+        if (i < dataBlocks[j].length) result.push(dataBlocks[j][i]);
+      }
+    }
+    for (var e = 0; e < ecLen; e++) {
+      for (var j2 = 0; j2 < ecBlocks.length; j2++) {
+        result.push(ecBlocks[j2][e]);
+      }
+    }
+    return result;
+  }
+
+  function createMatrix(size) {
+    var m = new Array(size);
+    for (var r = 0; r < size; r++) {
+      m[r] = new Array(size);
+      for (var c = 0; c < size; c++) m[r][c] = false;
+    }
+    return m;
+  }
+
+  function drawFunctionPatterns(modules, isFunc, version) {
+    var size = modules.length;
+
+    function setFunc(r, c, dark) {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        modules[r][c] = !!dark;
+        isFunc[r][c] = true;
+      }
+    }
+
+    // 定位图案（含 1 格白色分隔区）
+    function drawFinder(top, left) {
+      for (var dr = -1; dr <= 7; dr++) {
+        for (var dc = -1; dc <= 7; dc++) {
+          var r = top + dr;
+          var c = left + dc;
+          if (r < 0 || r >= size || c < 0 || c >= size) continue;
+          var dark =
+            dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFunc(r, c, dark);
+        }
+      }
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // 时序图案
+    for (var i = 8; i < size - 8; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+
+    // 校正图案
+    var coords = VERSION_TABLE_M[version][4];
+    for (var a = 0; a < coords.length; a++) {
+      for (var b = 0; b < coords.length; b++) {
+        var cr = coords[a];
+        var cc = coords[b];
+        if ((cr === 6 && cc === 6) ||
+            (cr === 6 && cc === size - 7) ||
+            (cr === size - 7 && cc === 6)) {
+          continue;
+        }
+        for (var dr2 = -2; dr2 <= 2; dr2++) {
+          for (var dc2 = -2; dc2 <= 2; dc2++) {
+            var d = Math.max(Math.abs(dr2), Math.abs(dc2));
+            setFunc(cr + dr2, cc + dc2, d !== 1);
+          }
+        }
+      }
+    }
+
+    // 预留格式信息位 + 固定黑点
+    for (var f = 0; f <= 8; f++) {
+      if (f !== 6) {
+        setFunc(8, f, false);
+        setFunc(f, 8, false);
+      }
+    }
+    for (var f2 = size - 8; f2 < size; f2++) {
+      setFunc(8, f2, false);
+      setFunc(f2, 8, false);
+    }
+    setFunc(size - 8, 8, true);
+
+    // 版本信息位（Version >= 7）
+    if (version >= 7) {
+      var rem = version;
+      for (var k = 0; k < 12; k++) {
+        rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      }
+      var vBits = (version << 12) | rem;
+      for (var bit = 0; bit < 18; bit++) {
+        var darkBit = ((vBits >>> bit) & 1) === 1;
+        var posA = size - 11 + (bit % 3);
+        var posB = Math.floor(bit / 3);
+        setFunc(posA, posB, darkBit);
+        setFunc(posB, posA, darkBit);
+      }
+    }
+  }
+
+  function drawFormatBits(modules, mask) {
+    var size = modules.length;
+    // 纠错等级 M = 00
+    var data = (0 << 3) | mask;
+    var rem = data;
+    for (var i = 0; i < 10; i++) {
+      rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    }
+    var bits = ((data << 10) | rem) ^ 0x5412;
+
+    function getBit(idx) {
+      return ((bits >>> idx) & 1) === 1;
+    }
+
+    // 副本 1：左上角周围
+    for (var a = 0; a <= 5; a++) modules[a][8] = getBit(a);
+    modules[7][8] = getBit(6);
+    modules[8][8] = getBit(7);
+    modules[8][7] = getBit(8);
+    for (var b = 9; b < 15; b++) modules[8][14 - b] = getBit(b);
+
+    // 副本 2：右上与左下
+    for (var c = 0; c < 8; c++) modules[8][size - 1 - c] = getBit(c);
+    for (var d = 8; d < 15; d++) modules[size - 15 + d][8] = getBit(d);
+    modules[size - 8][8] = true;
+  }
+
+  function drawCodewords(modules, isFunc, codewords) {
+    var size = modules.length;
+    var bitIndex = 0;
+    var totalBits = codewords.length * 8;
+    var upward = true;
+
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var step = 0; step < size; step++) {
+        var r = upward ? (size - 1 - step) : step;
+        for (var j = 0; j < 2; j++) {
+          var c = right - j;
+          if (!isFunc[r][c]) {
+            var dark = false;
+            if (bitIndex < totalBits) {
+              dark = ((codewords[bitIndex >>> 3] >>> (7 - (bitIndex & 7))) & 1) === 1;
+              bitIndex++;
+            }
+            modules[r][c] = dark;
+          }
+        }
+      }
+      upward = !upward;
+    }
+  }
+
+  function applyMask(modules, isFunc, mask) {
+    var size = modules.length;
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        if (isFunc[r][c]) continue;
+        var invert = false;
+        switch (mask) {
+          case 0: invert = (r + c) % 2 === 0; break;
+          case 1: invert = r % 2 === 0; break;
+          case 2: invert = c % 3 === 0; break;
+          case 3: invert = (r + c) % 3 === 0; break;
+          case 4: invert = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; break;
+          case 5: invert = ((r * c) % 2) + ((r * c) % 3) === 0; break;
+          case 6: invert = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+          case 7: invert = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+        }
+        if (invert) modules[r][c] = !modules[r][c];
+      }
+    }
+  }
+
+  function computePenalty(modules) {
+    var size = modules.length;
+    var penalty = 0;
+    var r, c;
+
+    // 规则 1：同色连续 >= 5
+    for (r = 0; r < size; r++) {
+      var runColor = modules[r][0];
+      var runLen = 1;
+      for (c = 1; c < size; c++) {
+        if (modules[r][c] === runColor) {
+          runLen++;
+          if (runLen === 5) penalty += 3;
+          else if (runLen > 5) penalty += 1;
+        } else {
+          runColor = modules[r][c];
+          runLen = 1;
+        }
+      }
+    }
+    for (c = 0; c < size; c++) {
+      var runColor2 = modules[0][c];
+      var runLen2 = 1;
+      for (r = 1; r < size; r++) {
+        if (modules[r][c] === runColor2) {
+          runLen2++;
+          if (runLen2 === 5) penalty += 3;
+          else if (runLen2 > 5) penalty += 1;
+        } else {
+          runColor2 = modules[r][c];
+          runLen2 = 1;
+        }
+      }
+    }
+
+    // 规则 2：2x2 同色块
+    for (r = 0; r < size - 1; r++) {
+      for (c = 0; c < size - 1; c++) {
+        var color = modules[r][c];
+        if (color === modules[r][c + 1] && color === modules[r + 1][c] && color === modules[r + 1][c + 1]) {
+          penalty += 3;
+        }
+      }
+    }
+
+    // 规则 4：黑白比例偏离 50%
+    var darkCount = 0;
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) {
+        if (modules[r][c]) darkCount++;
+      }
+    }
+    var total = size * size;
+    var k = Math.floor(Math.abs(darkCount * 20 - total * 10) / total);
+    penalty += k * 10;
+
+    return penalty;
+  }
+
+  /**
+   * 编码文本为二维码矩阵
+   * @param {string} text
+   * @returns {{ version: number, size: number, modules: boolean[][] }}
+   */
+  function encode(text) {
+    var utf8 = toUtf8Bytes(String(text || ''));
+    var version = selectVersion(utf8.length);
+    var size = version * 4 + 17;
+    var dataCw = buildDataCodewords(utf8, version);
+    var finalCw = interleaveBlocks(dataCw, version);
+
+    var bestMask = 0;
+    var bestPenalty = Infinity;
+    var bestModules = null;
+
+    for (var mask = 0; mask < 8; mask++) {
+      var modules = createMatrix(size);
+      var isFunc = createMatrix(size);
+      drawFunctionPatterns(modules, isFunc, version);
+      drawCodewords(modules, isFunc, finalCw);
+      applyMask(modules, isFunc, mask);
+      drawFormatBits(modules, mask);
+      var pen = computePenalty(modules);
+      if (pen < bestPenalty) {
+        bestPenalty = pen;
+        bestMask = mask;
+        bestModules = modules;
+      }
+    }
+
+    return {
+      version: version,
+      size: size,
+      mask: bestMask,
+      modules: bestModules
+    };
+  }
+
+  /**
+   * 将二维码渲染到 Canvas
+   */
+  function renderToCanvas(canvas, text, options) {
+    var opts = options || {};
+    var qr = encode(text);
+    var quietZone = opts.quietZone != null ? opts.quietZone : 4;
+    var totalModules = qr.size + quietZone * 2;
+    var targetSize = opts.size || 240;
+    var scale = Math.max(2, Math.floor(targetSize / totalModules));
+    var qrPixelSize = totalModules * scale;
+
+    var headerHeight = opts.title ? 46 : 0;
+    var footerHeight = opts.footer ? 36 : 0;
+    var padX = opts.title || opts.footer ? 16 : 0;
+
+    canvas.width = qrPixelSize + padX * 2;
+    canvas.height = qrPixelSize + headerHeight + footerHeight;
+
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = opts.background || '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 标题文字（用于导出可打印贴纸）
+    if (opts.title) {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(opts.title, canvas.width / 2, headerHeight / 2 + 4);
+    }
+
+    // 绘制二维码模块
+    ctx.fillStyle = opts.foreground || '#0f172a';
+    for (var r = 0; r < qr.size; r++) {
+      for (var c = 0; c < qr.size; c++) {
+        if (qr.modules[r][c]) {
+          ctx.fillRect(
+            padX + (c + quietZone) * scale,
+            headerHeight + (r + quietZone) * scale,
+            scale,
+            scale
+          );
+        }
+      }
+    }
+
+    // 底部提示文字
+    if (opts.footer) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(opts.footer, canvas.width / 2, headerHeight + qrPixelSize + footerHeight / 2 - 4);
+    }
+
+    return qr;
+  }
+
+  global.PWCalcQR = {
+    encode: encode,
+    renderToCanvas: renderToCanvas
+  };
+})(window);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * 本地存储、无服务器参数同步与配置导出模块 (js/storage.js)
+ * ============================================================================
+ * 职责：
+ *   1. 读取并合并配置，优先级：二维码 URL #cfg 参数 > 本地 localStorage > 默认 config.js
+ *   2. 离线保存管理员修改后的公式、格式与密码哈希
+ *   3. 生成携带当前公式的无服务器同步链接（供生成“新公式二维码”）
+ *   4. 导出可直接覆盖源码的 config.js、JSON 备份，以及独立单文件 HTML
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  var STORAGE_KEY_CONFIG = 'pw_calc_config_v1';
+  var STORAGE_KEY_HISTORY = 'pw_calc_history_v1';
+  var MAX_HISTORY = 12;
+
+  function cloneObj(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function mergeConfig(base, override) {
+    var res = cloneObj(base);
+    if (!override || typeof override !== 'object') return res;
+    for (var k in override) {
+      if (Object.prototype.hasOwnProperty.call(override, k) && override[k] !== undefined) {
+        res[k] = override[k];
+      }
+    }
+    return res;
+  }
+
+  function getDefaultConfig() {
+    return cloneObj(global.PWCalcConfig.DEFAULT_CONFIG);
+  }
+
+  /**
+   * 解析 URL Hash 中的 #cfg=... 参数（扫码同步新公式）
+   */
+  function parseUrlHashConfig() {
+    try {
+      var hash = window.location.hash || '';
+      var match = hash.match(/cfg=([A-Za-z0-9\-_]+)/);
+      if (!match) return null;
+      var payload = global.PWCalcCrypto.decodePayload(match[1]);
+      if (!payload || typeof payload !== 'object' || !(payload.f || payload.formula)) return null;
+      return {
+        appTitle: payload.t || undefined,
+        formula: payload.f || payload.formula,
+        formulaName: payload.n || '二维码同步公式',
+        machineCodeMode: payload.m || undefined,
+        rounding: payload.r || undefined,
+        useAbs: payload.a !== undefined ? !!payload.a : undefined,
+        digits: payload.d !== undefined ? Number(payload.d) : undefined,
+        truncateMode: payload.tm || undefined,
+        padZero: payload.p !== undefined ? !!payload.p : undefined,
+        prefix: payload.px !== undefined ? String(payload.px) : undefined,
+        groupSize: payload.g !== undefined ? Number(payload.g) : undefined
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * 读取浏览器 localStorage 中保存的配置
+   */
+  function readLocalConfig() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY_CONFIG);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * 加载最终生效配置，并返回配置来源标识
+   * @returns {{ config: object, source: 'url'|'local'|'default' }}
+   */
+  function loadActiveConfig() {
+    var def = getDefaultConfig();
+    var localCfg = readLocalConfig();
+    var urlCfg = parseUrlHashConfig();
+
+    if (urlCfg) {
+      // 保留管理员本机密码哈希（避免二维码覆盖本机密码）
+      var base = mergeConfig(def, localCfg);
+      var merged = mergeConfig(base, urlCfg);
+      return { config: merged, source: 'url' };
+    }
+    if (localCfg) {
+      return { config: mergeConfig(def, localCfg), source: 'local' };
+    }
+    return { config: def, source: 'default' };
+  }
+
+  /**
+   * 离线保存配置到本机浏览器
+   */
+  function saveLocalConfig(cfg) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(cfg));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * 清除本机自定义配置（恢复出厂默认）
+   */
+  function resetLocalConfig() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY_CONFIG);
+    } catch (e) {
+      // ignore
+    }
+    return getDefaultConfig();
+  }
+
+  /**
+   * 生成精简的公式配置 URL（把当前公式编码进 #cfg= 供二维码分发）
+   */
+  function buildShareUrl(baseUrl, cfg, includeFormula) {
+    var cleanBase = String(baseUrl || '').split('#')[0].trim();
+    if (!cleanBase) {
+      cleanBase = window.location.href.split('#')[0];
+    }
+    if (!includeFormula) {
+      return cleanBase;
+    }
+    // 使用短键名压缩二维码体积，保证扫码识别率高
+    var compact = {
+      f: cfg.formula,
+      r: cfg.rounding,
+      a: cfg.useAbs ? 1 : 0,
+      d: Number(cfg.digits) || 0,
+      tm: cfg.truncateMode,
+      p: cfg.padZero ? 1 : 0,
+      m: cfg.machineCodeMode,
+      g: Number(cfg.groupSize) || 0
+    };
+    if (cfg.prefix) compact.px = cfg.prefix;
+    if (cfg.appTitle && cfg.appTitle !== getDefaultConfig().appTitle) compact.t = cfg.appTitle;
+    if (cfg.formulaName) compact.n = cfg.formulaName;
+
+    var encoded = global.PWCalcCrypto.encodePayload(compact);
+    return cleanBase + '#cfg=' + encoded;
+  }
+
+  /**
+   * 生成可直接覆盖源码的 js/config.js 文本
+   */
+  function generateConfigJsContent(cfg) {
+    var out = cloneObj(cfg);
+    return [
+      '/**',
+      ' * 由设备密码计算器管理后台自动导出的配置文件 (js/config.js)',
+      ' * 导出时间：' + new Date().toLocaleString(),
+      ' * 使用方法：直接覆盖项目中的 js/config.js 后重新部署静态网页即可全局生效。',
+      ' */',
+      '(function (global) {',
+      "  'use strict';",
+      '',
+      '  var DEFAULT_CONFIG = ' + JSON.stringify(out, null, 2) + ';',
+      '',
+      '  global.PWCalcConfig = {',
+      '    DEFAULT_CONFIG: DEFAULT_CONFIG',
+      '  };',
+      '})(window);',
+      ''
+    ].join('\n');
+  }
+
+  /**
+   * 判断当前页面是否为单文件打包版（支持一键导出带新公式的新单文件 HTML）
+   */
+  function isSingleFileMode() {
+    return !!document.getElementById('pwcalc-inline-config');
+  }
+
+  /**
+   * 在单文件模式下生成包含最新配置的新版完整 HTML
+   */
+  function generateUpdatedSingleHtml(cfg) {
+    if (!isSingleFileMode()) return null;
+    var docClone = document.documentElement.cloneNode(true);
+    // 清理运行时动态打开的弹窗/Toast 状态
+    var modals = docClone.querySelectorAll('.modal-backdrop');
+    for (var i = 0; i < modals.length; i++) {
+      modals[i].classList.remove('open');
+      modals[i].setAttribute('aria-hidden', 'true');
+    }
+    var toast = docClone.querySelector('#toast');
+    if (toast) toast.classList.remove('show');
+
+    // 替换内联配置脚本内容
+    var cfgScript = docClone.querySelector('#pwcalc-inline-config');
+    if (cfgScript) {
+      cfgScript.textContent = '\n' + generateConfigJsContent(cfg) + '\n';
+    }
+    return '<!DOCTYPE html>\n' + docClone.outerHTML;
+  }
+
+  /**
+   * 触发浏览器下载文本文件
+   */
+  function downloadTextFile(filename, content, mimeType) {
+    var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  // ==================== 本地计算历史 ====================
+  function loadHistory() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY_HISTORY);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function addHistory(entry) {
+    var list = loadHistory();
+    // 避免紧邻重复记录
+    if (list.length > 0 &&
+        list[0].machineCode === entry.machineCode &&
+        list[0].dateStr === entry.dateStr &&
+        list[0].password === entry.password) {
+      return list;
+    }
+    list.unshift(entry);
+    if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
+    try {
+      window.localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
+    } catch (e) {
+      // ignore
+    }
+    return list;
+  }
+
+  function clearHistory() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY_HISTORY);
+    } catch (e) {
+      // ignore
+    }
+    return [];
+  }
+
+  global.PWCalcStorage = {
+    getDefaultConfig: getDefaultConfig,
+    loadActiveConfig: loadActiveConfig,
+    saveLocalConfig: saveLocalConfig,
+    resetLocalConfig: resetLocalConfig,
+    buildShareUrl: buildShareUrl,
+    generateConfigJsContent: generateConfigJsContent,
+    isSingleFileMode: isSingleFileMode,
+    generateUpdatedSingleHtml: generateUpdatedSingleHtml,
+    downloadTextFile: downloadTextFile,
+    loadHistory: loadHistory,
+    addHistory: addHistory,
+    clearHistory: clearHistory
+  };
+})(window);
+
+</script>
+  <script>
+/**
+ * ============================================================================
+ * 页面主交互逻辑 (js/app.js)
+ * ============================================================================
+ * 职责：
+ *   1. 初始化系统日期、读取当前生效配置并渲染界面
+ *   2. 处理机器码与日期输入、离线密码计算、一键复制与本机历史记录
+ *   3. 处理管理员密码验证、后台公式编辑、实时试算沙盒与二维码导出
+ *   4. 在 HTTPS 环境下自动注册 Service Worker 以实现扫码后断网离线可用
+ * ============================================================================
+ */
+(function () {
+  'use strict';
+
+  var state = {
+    config: null,
+    configSource: 'default',
+    lastPassword: '',
+    isAdminAuthed: false
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function pad2(n) {
+    var s = String(parseInt(n, 10) || 0);
+    return s.length < 2 ? '0' + s : s;
+  }
+
+  function getTodayParts() {
+    var now = new Date();
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate()
+    };
+  }
+
+  function formatDateISO(y, m, d) {
+    return String(y) + '-' + pad2(m) + '-' + pad2(d);
+  }
+
+  // ==================== 轻提示 Toast ====================
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2400);
+  }
+
+  // ==================== 兼容微信/iOS/PC 的安全复制 ====================
+  function copyText(text) {
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }).catch(function () {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  // ==================== 弹窗管理 ====================
+  function openModal(id) {
+    var el = $(id);
+    if (!el) return;
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal(id) {
+    var el = $(id);
+    if (!el) return;
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  // ==================== 渲染前台配置 ====================
+  function applyConfigToUI() {
+    var cfg = state.config;
+    document.title = cfg.appTitle || '设备密码计算器';
+    $('uiAppTitle').textContent = cfg.appTitle || '设备密码计算器';
+    $('uiAppSubtitle').textContent = cfg.appSubtitle || '';
+
+    var codeInput = $('inputMachineCode');
+    codeInput.placeholder = cfg.machineCodePlaceholder || '请输入机器码';
+    if (cfg.machineCodeMode === 'numeric') {
+      codeInput.setAttribute('inputmode', 'numeric');
+      $('machineModeHint').textContent = '纯数字机器码';
+    } else {
+      codeInput.setAttribute('inputmode', 'text');
+      $('machineModeHint').textContent = '支持字母与数字';
+    }
+
+    // 扫码带公式参数时的横幅提示
+    var banner = $('sourceBanner');
+    if (state.configSource === 'url') {
+      $('sourceBannerText').textContent = '已自动加载扫码配置（' + (cfg.formulaName || '自定义规则') + '）';
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  // ==================== 日期控件同步 ====================
+  function setDateFields(y, m, d, isTodayFlag) {
+    $('inputYear').value = String(y);
+    $('inputMonth').value = pad2(m);
+    $('inputDay').value = pad2(d);
+    $('nativeDatePicker').value = formatDateISO(y, m, d);
+
+    var today = getTodayParts();
+    var sameToday = (y === today.year && m === today.month && d === today.day);
+    $('btnToday').classList.toggle('active', sameToday);
+    $('dateStatusHint').textContent = (isTodayFlag || sameToday) ? '已同步系统日期' : '已手动指定日期';
+  }
+
+  function getDateFields() {
+    return {
+      year: parseInt($('inputYear').value, 10),
+      month: parseInt($('inputMonth').value, 10),
+      day: parseInt($('inputDay').value, 10)
+    };
+  }
+
+  function shiftDateByDays(delta) {
+    var cur = getDateFields();
+    var dt;
+    if (!isNaN(cur.year) && !isNaN(cur.month) && !isNaN(cur.day)) {
+      dt = new Date(cur.year, cur.month - 1, cur.day);
+    } else {
+      dt = new Date();
+    }
+    dt.setDate(dt.getDate() + delta);
+    setDateFields(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), false);
+  }
+
+  function syncNativePickerFromSegments() {
+    var cur = getDateFields();
+    if (cur.year >= 1900 && cur.year <= 2999 && cur.month >= 1 && cur.month <= 12 && cur.day >= 1 && cur.day <= 31) {
+      var dt = new Date(cur.year, cur.month - 1, cur.day);
+      if (dt.getFullYear() === cur.year && dt.getMonth() + 1 === cur.month && dt.getDate() === cur.day) {
+        $('nativeDatePicker').value = formatDateISO(cur.year, cur.month, cur.day);
+        var today = getTodayParts();
+        var sameToday = (cur.year === today.year && cur.month === today.month && cur.day === today.day);
+        $('btnToday').classList.toggle('active', sameToday);
+        $('dateStatusHint').textContent = sameToday ? '已同步系统日期' : '已手动指定日期';
+      }
+    }
+  }
+
+  // ==================== 执行密码计算 ====================
+  function showCalcError(msg) {
+    var el = $('calcError');
+    if (msg) {
+      el.textContent = msg;
+      el.classList.add('show');
+    } else {
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+  }
+
+  function performCalculation(saveToHistory) {
+    showCalcError('');
+    var machineCode = $('inputMachineCode').value.trim();
+    var d = getDateFields();
+
+    try {
+      var res = window.PWCalcFormula.calculate(machineCode, d.year, d.month, d.day, state.config);
+      state.lastPassword = res.password;
+
+      var dateStr = formatDateISO(d.year, d.month, d.day);
+      $('resultDisplay').textContent = res.display;
+      $('resultMeta').textContent = '机器码 ' + machineCode + ' · 日期 ' + dateStr;
+      $('resultBox').classList.add('has-result');
+      $('btnCopyResult').classList.remove('copied');
+      $('copyBtnText').textContent = '一键复制密码';
+
+      if (saveToHistory) {
+        var list = window.PWCalcStorage.addHistory({
+          machineCode: machineCode,
+          dateStr: dateStr,
+          password: res.password,
+          display: res.display,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        renderHistory(list);
+      }
+    } catch (err) {
+      showCalcError(err.message || '计算失败，请检查输入');
+    }
+  }
+
+  // ==================== 渲染本机历史记录 ====================
+  function renderHistory(list) {
+    var ul = $('historyList');
+    var empty = $('historyEmpty');
+    ul.innerHTML = '';
+
+    if (!list || list.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    for (var i = 0; i < list.length; i++) {
+      (function (item) {
+        var li = document.createElement('li');
+        li.className = 'history-item';
+
+        var left = document.createElement('div');
+        left.className = 'history-item-left';
+
+        var meta = document.createElement('div');
+        meta.className = 'history-item-meta';
+        meta.textContent = '机器码 ' + item.machineCode + ' · ' + item.dateStr;
+
+        var pw = document.createElement('div');
+        pw.className = 'history-item-pw';
+        pw.textContent = item.display || item.password;
+
+        left.appendChild(meta);
+        left.appendChild(pw);
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-mini';
+        btn.textContent = '复制';
+        btn.addEventListener('click', function () {
+          copyText(item.password).then(function (ok) {
+            showToast(ok ? '已复制密码：' + item.password : '复制失败，请手动长按复制');
+          });
+        });
+
+        li.appendChild(left);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      })(list[i]);
+    }
+  }
+
+  // ==================== 快捷二维码弹窗 ====================
+  function renderQuickQr() {
+    var url = $('quickQrUrlInput').value.trim() || window.location.href;
+    try {
+      window.PWCalcQR.renderToCanvas($('quickQrCanvas'), url, {
+        size: 240,
+        title: state.config.appTitle || '设备密码计算器',
+        footer: state.config.qrFooterText || '微信或手机相机扫码使用'
+      });
+    } catch (e) {
+      showToast(e.message || '二维码生成失败');
+    }
+  }
+
+  function openQuickQrModal() {
+    var isFile = window.location.protocol === 'file:';
+    $('qrLocalFileTip').style.display = isFile ? 'block' : 'none';
+    $('quickQrUrlInput').value = window.location.href;
+    renderQuickQr();
+    openModal('qrModal');
+  }
+
+  // ==================== 后台管理：初始化芯片与数据绑定 ====================
+  function initAdminPalettes() {
+    var varPalette = $('varPalette');
+    var docs = window.PWCalcFormula.VARIABLE_DOCS;
+    varPalette.innerHTML = '';
+    for (var i = 0; i < docs.length; i++) {
+      (function (item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'token-chip';
+        btn.title = item.desc;
+        btn.innerHTML = '<code>' + item.name + '</code> ' + item.label;
+        btn.addEventListener('click', function () {
+          insertAtCursor($('cfgFormula'), item.name);
+          runAdminSandbox();
+        });
+        varPalette.appendChild(btn);
+      })(docs[i]);
+    }
+
+    var ops = [
+      { text: ' + ', label: '+' },
+      { text: ' - ', label: '-' },
+      { text: ' * ', label: '×' },
+      { text: ' / ', label: '÷' },
+      { text: ' % ', label: '取余 %' },
+      { text: '()', label: '括号 ()', back: 1 },
+      { text: 'floor()', label: '向下取整', back: 1 },
+      { text: 'round()', label: '四舍五入', back: 1 },
+      { text: 'abs()', label: '绝对值', back: 1 },
+      { text: 'digit(, 1)', label: '取某位数字', back: 4 }
+    ];
+    var opPalette = $('opPalette');
+    opPalette.innerHTML = '';
+    for (var j = 0; j < ops.length; j++) {
+      (function (op) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'token-chip';
+        btn.textContent = op.label;
+        btn.addEventListener('click', function () {
+          insertAtCursor($('cfgFormula'), op.text, op.back || 0);
+          runAdminSandbox();
+        });
+        opPalette.appendChild(btn);
+      })(ops[j]);
+    }
+  }
+
+  function insertAtCursor(textarea, text, moveBack) {
+    var start = textarea.selectionStart || 0;
+    var end = textarea.selectionEnd || 0;
+    var val = textarea.value;
+    textarea.value = val.slice(0, start) + text + val.slice(end);
+    var pos = start + text.length - (moveBack || 0);
+    textarea.focus();
+    textarea.setSelectionRange(pos, pos);
+  }
+
+  function populateAdminForm(cfg) {
+    $('cfgFormulaName').value = cfg.formulaName || '';
+    $('cfgFormula').value = cfg.formula || '';
+    $('cfgMachineMode').value = cfg.machineCodeMode || 'numeric';
+    $('cfgRounding').value = cfg.rounding || 'floor';
+    $('cfgDigits').value = cfg.digits != null ? cfg.digits : 6;
+    $('cfgTruncateMode').value = cfg.truncateMode || 'tail';
+    $('cfgGroupSize').value = cfg.groupSize != null ? String(cfg.groupSize) : '3';
+    $('cfgPrefix').value = cfg.prefix || '';
+    $('cfgUseAbs').checked = !!cfg.useAbs;
+    $('cfgPadZero').checked = !!cfg.padZero;
+
+    $('cfgAppTitle').value = cfg.appTitle || '';
+    $('cfgAppSubtitle').value = cfg.appSubtitle || '';
+    $('cfgPlaceholder').value = cfg.machineCodePlaceholder || '';
+    $('cfgQrFooter').value = cfg.qrFooterText || '';
+
+    var today = getTodayParts();
+    $('testDate').value = formatDateISO(today.year, today.month, today.day);
+    $('adminQrBaseUrl').value = window.location.href.split('#')[0];
+
+    // 判断是否支持直接导出单文件 HTML
+    var singleBtn = $('btnExportSingleHtml');
+    if (window.PWCalcStorage.isSingleFileMode()) {
+      singleBtn.title = '一键生成包含最新公式的独立 index.html 文件';
+    } else {
+      singleBtn.title = '当前为源码开发版，请先运行根目录“打包单文件.bat”生成单文件版后使用';
+    }
+
+    runAdminSandbox();
+    renderAdminDistributeQr();
+  }
+
+  function collectDraftConfigFromForm() {
+    var draft = JSON.parse(JSON.stringify(state.config));
+    draft.formulaName = $('cfgFormulaName').value.trim() || '自定义公式';
+    draft.formula = $('cfgFormula').value.trim();
+    draft.machineCodeMode = $('cfgMachineMode').value;
+    draft.rounding = $('cfgRounding').value;
+    draft.digits = Math.max(0, Math.min(16, parseInt($('cfgDigits').value, 10) || 0));
+    draft.truncateMode = $('cfgTruncateMode').value;
+    draft.groupSize = parseInt($('cfgGroupSize').value, 10) || 0;
+    draft.prefix = $('cfgPrefix').value.trim();
+    draft.useAbs = $('cfgUseAbs').checked;
+    draft.padZero = $('cfgPadZero').checked;
+
+    draft.appTitle = $('cfgAppTitle').value.trim() || '设备密码计算器';
+    draft.appSubtitle = $('cfgAppSubtitle').value.trim();
+    draft.machineCodePlaceholder = $('cfgPlaceholder').value.trim() || '请输入机器码';
+    draft.qrFooterText = $('cfgQrFooter').value.trim() || '微信或手机相机扫码使用';
+    return draft;
+  }
+
+  function runAdminSandbox() {
+    var box = $('sandboxResult');
+    var draft = collectDraftConfigFromForm();
+    var code = $('testCode').value.trim() || '1001';
+    var dateVal = $('testDate').value;
+    var parts = dateVal ? dateVal.split('-') : [];
+    var y = parseInt(parts[0], 10) || getTodayParts().year;
+    var m = parseInt(parts[1], 10) || getTodayParts().month;
+    var d = parseInt(parts[2], 10) || getTodayParts().day;
+
+    try {
+      var res = window.PWCalcFormula.calculate(code, y, m, d, draft);
+      box.className = 'sandbox-result ok';
+      box.textContent = '';
+      var line1 = document.createElement('div');
+      line1.textContent = '公式校验通过 · 原始计算值：' + Number(res.rawNumber.toFixed(6));
+      var line2 = document.createElement('div');
+      line2.textContent = '最终输出密码：';
+      var pwSpan = document.createElement('span');
+      pwSpan.className = 'sandbox-pw';
+      pwSpan.textContent = res.display;
+      line2.appendChild(pwSpan);
+      box.appendChild(line1);
+      box.appendChild(line2);
+      return true;
+    } catch (err) {
+      box.className = 'sandbox-result err';
+      box.textContent = '公式校验失败：' + (err.message || '语法错误');
+      return false;
+    }
+  }
+
+  function renderAdminDistributeQr() {
+    var draft = collectDraftConfigFromForm();
+    var baseUrl = $('adminQrBaseUrl').value.trim() || window.location.href.split('#')[0];
+    var includeFormula = $('adminQrIncludeFormula').checked;
+    var shareUrl = window.PWCalcStorage.buildShareUrl(baseUrl, draft, includeFormula);
+    $('adminQrUrlPreview').textContent = shareUrl;
+
+    try {
+      window.PWCalcQR.renderToCanvas($('adminQrCanvas'), shareUrl, {
+        size: 260,
+        title: draft.appTitle || '设备密码计算器',
+        footer: draft.qrFooterText || '微信或手机相机扫码使用'
+      });
+    } catch (err) {
+      showToast(err.message || '二维码生成失败');
+    }
+  }
+
+  function downloadCanvasPng(canvas, filename) {
+    var url = canvas.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ==================== 事件绑定 ====================
+  function bindEvents() {
+    // 机器码输入与清空按钮
+    var codeInput = $('inputMachineCode');
+    var clearBtn = $('btnClearCode');
+    codeInput.addEventListener('input', function () {
+      clearBtn.classList.toggle('visible', codeInput.value.length > 0);
+      showCalcError('');
+    });
+    clearBtn.addEventListener('click', function () {
+      codeInput.value = '';
+      clearBtn.classList.remove('visible');
+      codeInput.focus();
+    });
+
+    // 年月日分段输入
+    var segInputs = [$('inputYear'), $('inputMonth'), $('inputDay')];
+    for (var i = 0; i < segInputs.length; i++) {
+      segInputs[i].addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        syncNativePickerFromSegments();
+      });
+    }
+
+    // 系统日历选择器回填
+    $('nativeDatePicker').addEventListener('change', function () {
+      if (!this.value) return;
+      var parts = this.value.split('-');
+      if (parts.length === 3) {
+        setDateFields(parseInt(parts[0], 10), parseInt(parts[1], 10), parseInt(parts[2], 10), false);
+      }
+    });
+
+    // 日期快捷按钮
+    $('btnPrevDay').addEventListener('click', function () { shiftDateByDays(-1); });
+    $('btnNextDay').addEventListener('click', function () { shiftDateByDays(1); });
+    $('btnToday').addEventListener('click', function () {
+      var t = getTodayParts();
+      setDateFields(t.year, t.month, t.day, true);
+      showToast('已同步系统当前日期');
+    });
+
+    // 表单提交计算
+    $('calcForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      performCalculation(true);
+    });
+
+    // 一键复制密码
+    $('btnCopyResult').addEventListener('click', function () {
+      if (!state.lastPassword) return;
+      copyText(state.lastPassword).then(function (ok) {
+        if (ok) {
+          $('btnCopyResult').classList.add('copied');
+          $('copyBtnText').textContent = '已复制密码';
+          showToast('密码已复制到剪贴板');
+          setTimeout(function () {
+            $('btnCopyResult').classList.remove('copied');
+            $('copyBtnText').textContent = '一键复制密码';
+          }, 1800);
+        } else {
+          showToast('当前环境限制自动复制，请长按密码手动复制');
+        }
+      });
+    });
+
+    // 清空本机历史
+    $('btnClearHistory').addEventListener('click', function () {
+      renderHistory(window.PWCalcStorage.clearHistory());
+      showToast('已清空本机记录');
+    });
+
+    // 保存扫码配置到本机
+    $('btnSaveScannedCfg').addEventListener('click', function () {
+      if (window.PWCalcStorage.saveLocalConfig(state.config)) {
+        state.configSource = 'local';
+        applyConfigToUI();
+        showToast('已将扫码配置永久保存到本机');
+      }
+    });
+
+    // 快捷二维码弹窗
+    $('btnOpenQr').addEventListener('click', openQuickQrModal);
+    $('quickQrUrlInput').addEventListener('input', renderQuickQr);
+    $('btnDownloadQuickQr').addEventListener('click', function () {
+      downloadCanvasPng($('quickQrCanvas'), '密码计算器二维码.png');
+      showToast('二维码图片已开始下载');
+    });
+    $('btnCopyQuickUrl').addEventListener('click', function () {
+      copyText($('quickQrUrlInput').value.trim()).then(function (ok) {
+        showToast(ok ? '网址已复制' : '复制失败');
+      });
+    });
+
+    // 打开后台（需先验证密码）
+    $('btnOpenAdmin').addEventListener('click', function () {
+      if (state.isAdminAuthed) {
+        populateAdminForm(state.config);
+        openModal('adminModal');
+        return;
+      }
+      $('inputAdminPwd').value = '';
+      $('authError').textContent = '';
+      $('authError').classList.remove('show');
+      openModal('authModal');
+      setTimeout(function () { $('inputAdminPwd').focus(); }, 100);
+    });
+
+    // 管理员密码校验
+    $('authForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pwd = $('inputAdminPwd').value;
+      var salt = state.config.passwordSalt || 'PWCalc_v1_Salt#';
+      var hash = window.PWCalcCrypto.hashPassword(pwd, salt);
+      if (hash === state.config.adminPasswordHash) {
+        state.isAdminAuthed = true;
+        closeModal('authModal');
+        populateAdminForm(state.config);
+        openModal('adminModal');
+      } else {
+        $('authError').textContent = '管理员密码不正确，请重试';
+        $('authError').classList.add('show');
+        $('inputAdminPwd').select();
+      }
+    });
+
+    // 后台 Tab 切换
+    var tabs = document.querySelectorAll('.admin-tab');
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].addEventListener('click', function () {
+        var target = this.getAttribute('data-tab');
+        for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('active');
+        this.classList.add('active');
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var p = 0; p < panels.length; p++) panels[p].classList.remove('active');
+        $(target).classList.add('active');
+        if (target === 'tabDistribute') {
+          renderAdminDistributeQr();
+        }
+      });
+    }
+
+    // 后台公式/格式变更时实时试算
+    var watchIds = [
+      'cfgFormula', 'cfgMachineMode', 'cfgRounding', 'cfgDigits',
+      'cfgTruncateMode', 'cfgGroupSize', 'cfgPrefix', 'cfgUseAbs',
+      'cfgPadZero', 'testCode', 'testDate'
+    ];
+    for (var w = 0; w < watchIds.length; w++) {
+      $(watchIds[w]).addEventListener('input', runAdminSandbox);
+      $(watchIds[w]).addEventListener('change', runAdminSandbox);
+    }
+
+    // 后台二维码参数变化
+    $('adminQrBaseUrl').addEventListener('input', renderAdminDistributeQr);
+    $('adminQrIncludeFormula').addEventListener('change', renderAdminDistributeQr);
+    $('btnDownloadAdminQr').addEventListener('click', function () {
+      downloadCanvasPng($('adminQrCanvas'), '密码计算器-新公式二维码.png');
+      showToast('高清二维码贴纸已下载');
+    });
+    $('btnCopyAdminQrUrl').addEventListener('click', function () {
+      copyText($('adminQrUrlPreview').textContent).then(function (ok) {
+        showToast(ok ? '分发链接已复制' : '复制失败');
+      });
+    });
+
+    // 保存配置
+    $('btnSaveConfig').addEventListener('click', function () {
+      if (!runAdminSandbox()) {
+        showToast('公式存在语法错误，请修正后再保存');
+        return;
+      }
+      var draft = collectDraftConfigFromForm();
+      state.config = draft;
+      state.configSource = 'local';
+      window.PWCalcStorage.saveLocalConfig(draft);
+      applyConfigToUI();
+      renderAdminDistributeQr();
+      if ($('inputMachineCode').value.trim()) {
+        performCalculation(false);
+      }
+      showToast('配置已离线保存并立即生效');
+      closeModal('adminModal');
+    });
+
+    // 导出 js/config.js
+    $('btnExportConfigJs').addEventListener('click', function () {
+      if (!runAdminSandbox()) {
+        showToast('公式校验未通过，无法导出');
+        return;
+      }
+      var draft = collectDraftConfigFromForm();
+      var content = window.PWCalcStorage.generateConfigJsContent(draft);
+      window.PWCalcStorage.downloadTextFile('config.js', content, 'application/javascript;charset=utf-8');
+      showToast('已导出 config.js，替换源码中的 js/config.js 即可');
+    });
+
+    // 导出单文件 HTML
+    $('btnExportSingleHtml').addEventListener('click', function () {
+      if (!runAdminSandbox()) {
+        showToast('公式校验未通过，无法导出');
+        return;
+      }
+      var draft = collectDraftConfigFromForm();
+      var html = window.PWCalcStorage.generateUpdatedSingleHtml(draft);
+      if (!html) {
+        showToast('请打开打包后的 dist/index.html 单文件版使用此功能（或导出 config.js）');
+        return;
+      }
+      window.PWCalcStorage.downloadTextFile('index.html', html, 'text/html;charset=utf-8');
+      showToast('已导出包含最新公式的独立 index.html');
+    });
+
+    // 导出 JSON 备份
+    $('btnExportJson').addEventListener('click', function () {
+      var draft = collectDraftConfigFromForm();
+      window.PWCalcStorage.downloadTextFile(
+        'password-calc-config.json',
+        JSON.stringify(draft, null, 2),
+        'application/json;charset=utf-8'
+      );
+      showToast('JSON 配置备份已导出');
+    });
+
+    // 导入 JSON 备份
+    $('btnImportJson').addEventListener('click', function () {
+      $('importJsonFile').click();
+    });
+    $('importJsonFile').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          if (!parsed || !parsed.formula) throw new Error('无效的配置文件');
+          populateAdminForm(Object.assign({}, state.config, parsed));
+          showToast('已导入配置，请确认试算无误后点击“保存配置”');
+        } catch (err) {
+          showToast('导入失败：文件格式不正确');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      this.value = '';
+    });
+
+    // 修改管理员密码
+    $('btnChangePwd').addEventListener('click', function () {
+      var oldPwd = $('pwdOld').value;
+      var newPwd = $('pwdNew').value;
+      var msgEl = $('pwdChangeMsg');
+      var salt = state.config.passwordSalt || 'PWCalc_v1_Salt#';
+
+      if (window.PWCalcCrypto.hashPassword(oldPwd, salt) !== state.config.adminPasswordHash) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = '当前密码不正确';
+        return;
+      }
+      if (!newPwd || newPwd.length < 4) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = '新密码长度不能少于 4 位';
+        return;
+      }
+
+      state.config.adminPasswordHash = window.PWCalcCrypto.hashPassword(newPwd, salt);
+      window.PWCalcStorage.saveLocalConfig(state.config);
+      $('pwdOld').value = '';
+      $('pwdNew').value = '';
+      msgEl.style.color = '#059669';
+      msgEl.textContent = '管理员密码已离线更新成功';
+      showToast('管理员密码已修改');
+    });
+
+    // 恢复出厂默认
+    $('btnResetDefault').addEventListener('click', function () {
+      if (!window.confirm('确定恢复为代码中的初始默认公式与设置吗？')) return;
+      state.config = window.PWCalcStorage.resetLocalConfig();
+      state.configSource = 'default';
+      if (window.location.hash.indexOf('cfg=') !== -1 && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      applyConfigToUI();
+      populateAdminForm(state.config);
+      showToast('已恢复出厂默认配置');
+    });
+
+    // 监听 URL #cfg 变化（方便切换带公式链接）
+    window.addEventListener('hashchange', function () {
+      var loaded = window.PWCalcStorage.loadActiveConfig();
+      state.config = loaded.config;
+      state.configSource = loaded.source;
+      applyConfigToUI();
+      if ($('inputMachineCode').value.trim()) {
+        performCalculation(false);
+      }
+    });
+
+    // 通用关闭弹窗按钮与点击遮罩关闭
+    var closeBtns = document.querySelectorAll('[data-close]');
+    for (var c = 0; c < closeBtns.length; c++) {
+      closeBtns[c].addEventListener('click', function () {
+        closeModal(this.getAttribute('data-close'));
+      });
+    }
+    var backdrops = document.querySelectorAll('.modal-backdrop');
+    for (var b = 0; b < backdrops.length; b++) {
+      backdrops[b].addEventListener('click', function (e) {
+        if (e.target === this) closeModal(this.id);
+      });
+    }
+  }
+
+  // ==================== 注册 PWA 离线缓存 ====================
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(function () {
+        // 离线缓存注册失败不影响主功能
+      });
+    }
+  }
+
+  // ==================== 应用启动入口 ====================
+  function init() {
+    var loaded = window.PWCalcStorage.loadActiveConfig();
+    state.config = loaded.config;
+    state.configSource = loaded.source;
+
+    applyConfigToUI();
+
+    var today = getTodayParts();
+    setDateFields(today.year, today.month, today.day, true);
+
+    renderHistory(window.PWCalcStorage.loadHistory());
+    initAdminPalettes();
+    bindEvents();
+    registerServiceWorker();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
